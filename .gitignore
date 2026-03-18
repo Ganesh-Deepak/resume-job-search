@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Data (ephemeral, recreated at runtime)
+data/
+updated/
+*.db
+*.db-journal
+*.db-wal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude/Gemini agent dirs
+.claude/
+.gemini/
+
+# Stray / old files
+=4.0.0
+/index.html
+/resumeforge-app.jsx
+
+# Generated resumes (keep only the master template)
+main_cv/resume_*.tex

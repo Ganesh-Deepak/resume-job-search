@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Pipeline</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --bg2: #1a1d27;
+            --bg3: #252836;
+            --text: #e4e4e7;
+            --text2: #a1a1aa;
+            --accent: #8b5cf6;
+            --accent2: #a78bfa;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --border: #2e3142;
+            --radius: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        a { color: var(--accent2); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .app { max-width: 1200px; margin: 0 auto; padding: 16px; }
+        .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+        .header h1 { font-size: 20px; font-weight: 700; }
+        .header h1 span { color: var(--accent); }
+
+        /* Navigation */
+        .nav { display: flex; gap: 4px; background: var(--bg2); border-radius: var(--radius); padding: 4px; margin-bottom: 16px; overflow-x: auto; }
+        .nav button { padding: 8px 16px; border: none; background: none; color: var(--text2); cursor: pointer; border-radius: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; transition: all 0.2s; }
+        .nav button:hover { color: var(--text); background: var(--bg3); }
+        .nav button.active { background: var(--accent); color: white; }
+
+        /* Cards */
+        .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+        .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+
+        /* Forms */
+        textarea, input, select { width: 100%; padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit; resize: vertical; }
+        textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+        textarea { min-height: 120px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Buttons */
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent2); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-green { background: var(--green); color: white; }
+        .btn-red { background: var(--red); color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+        /* Grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        /* Score display */
+        .score-box { text-align: center; padding: 16px; border-radius: var(--radius); }
+        .score-box .score { font-size: 36px; font-weight: 800; }
+        .score-box .label { font-size: 11px; color: var(--text2); text-transform: uppercase; margin-top: 4px; }
+
+        /* Keyword badges */
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; margin: 2px; }
+        .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+        .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+        .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+        .badge-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+        .badge-purple { background: rgba(139,92,246,0.15); color: var(--accent); }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 11px; text-transform: uppercase; color: var(--text2); font-weight: 600; letter-spacing: 0.5px; }
+        tr:hover { background: var(--bg3); }
+
+        /* Status badge */
+        .status { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .status-new { background: rgba(59,130,246,0.15); color: var(--blue); }
+        .status-queued { background: rgba(234,179,8,0.15); color: var(--yellow); }
+        .status-applied { background: rgba(139,92,246,0.15); color: var(--accent); }
+        .status-interview { background: rgba(6,182,212,0.15); color: var(--cyan); }
+        .status-offer { background: rgba(34,197,94,0.15); color: var(--green); }
+        .status-rejected { background: rgba(239,68,68,0.15); color: var(--red); }
+
+        /* Stats */
+        .stat-card { text-align: center; padding: 20px; }
+        .stat-card .number { font-size: 32px; font-weight: 800; }
+        .stat-card .label { font-size: 11px; color: var(--text2); text-transform: uppercase; margin-top: 4px; }
+
+        /* Funnel */
+        .funnel-bar { height: 28px; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: white; min-width: 60px; transition: width 0.5s; }
+
+        /* Loading */
+        .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Expand */
+        .expandable { max-height: 0; overflow: hidden; transition: max-height 0.3s; }
+        .expandable.open { max-height: 2000px; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
+        .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+        .modal h2 { font-size: 16px; margin-bottom: 16px; }
+
+        .empty { text-align: center; padding: 40px; color: var(--text2); }
+
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .flex-1 { flex: 1; }
+        .mb-8 { margin-bottom: 8px; }
+        .mb-12 { margin-bottom: 12px; }
+        .mb-16 { margin-bottom: 16px; }
+        .mt-12 { margin-top: 12px; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+
+const API = '';  // Same origin
+
+// ============ API helpers ============
+async function api(path, opts = {}) {
+    const { method = 'GET', body } = opts;
+    const config = { method, headers: {} };
+    if (body) {
+        config.headers['Content-Type'] = 'application/json';
+        config.body = JSON.stringify(body);
+    }
+    const res = await fetch(`${API}${path}`, config);
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || 'Request failed');
+    }
+    return res.json();
+}
+
+// ============ MAIN APP ============
+function App() {
+    const [tab, setTab] = useState('optimize');
+    const tabs = [
+        { id: 'jobs', label: 'Job Feed' },
+        { id: 'optimize', label: 'Resume Optimizer' },
+        { id: 'tracker', label: 'Application Tracker' },
+        { id: 'stats', label: 'Stats Dashboard' },
+        { id: 'queue', label: 'Quick Apply' },
+    ];
+
+    return (
+        <div className="app">
+            <div className="header">
+                <h1><span>&#9889;</span> Job Application Pipeline</h1>
+            </div>
+            <div className="nav">
+                {tabs.map(t => (
+                    <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+                        {t.label}
+                    </button>
+                ))}
+            </div>
+            {tab === 'jobs' && <JobFeed />}
+            {tab === 'optimize' && <Optimizer />}
+            {tab === 'tracker' && <Tracker />}
+            {tab === 'stats' && <Stats />}
+            {tab === 'queue' && <QuickApply />}
+        </div>
+    );
+}
+
+// ============ JOB FEED ============
+function JobFeed() {
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [scraping, setScraping] = useState(false);
+    const [scrapeMsg, setScrapeMsg] = useState('');
+    const [filter, setFilter] = useState({ source: '', status: '', search: '' });
+    const [showAgeDays, setShowAgeDays] = useState(7);
+    const [expanded, setExpanded] = useState(null);
+    const [sources, setSources] = useState(['naukri', 'indeed', 'google_jobs', 'linkedin']);
+    const [keywords, setKeywords] = useState('product manager, associate product manager, APM');
+    const [daysAgo, setDaysAgo] = useState(7);
+
+    const loadJobs = useCallback(async () => {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            if (filter.source) params.set('source', filter.source);
+            if (filter.status) params.set('status', filter.status);
+            if (filter.search) params.set('search', filter.search);
+            if (showAgeDays > 0) params.set('max_age_days', showAgeDays);
+            params.set('sort', 'ats_score');
+            params.set('order', 'desc');
+            params.set('limit', '100');
+            const data = await api(`/api/jobs?${params}`);
+            setJobs(data);
+        } catch (e) { console.error(e); }
+        setLoading(false);
+    }, [filter, showAgeDays]);
+
+    useEffect(() => { loadJobs(); }, [loadJobs]);
+
+    const startScrape = async () => {
+        setScraping(true);
+        setScrapeMsg('Scraping started...');
+        try {
+            const kwList = keywords.split(',').map(k => k.trim()).filter(Boolean);
+            const res = await api('/api/scrape', {
+                method: 'POST',
+                body: { sources, keywords: kwList, location: 'India', experience: '0-3', max_pages: 3, days_ago: daysAgo }
+            });
+            // Poll for completion
+            const taskId = res.task_id;
+            const poll = setInterval(async () => {
+                try {
+                    const status = await api(`/api/scrape/status/${taskId}`);
+                    setScrapeMsg(status.message);
+                    if (status.status !== 'running') {
+                        clearInterval(poll);
+                        setScraping(false);
+                        loadJobs();
+                    }
+                } catch { clearInterval(poll); setScraping(false); }
+            }, 3000);
+        } catch (e) {
+            setScrapeMsg(`Error: ${e.message}`);
+            setScraping(false);
+        }
+    };
+
+    const updateJobStatus = async (id, status) => {
+        await api(`/api/jobs/${id}`, { method: 'PATCH', body: { status } });
+        loadJobs();
+    };
+
+    return (
+        <div>
+            <div className="card mb-12">
+                <h3>Scrape New Jobs</h3>
+                <div className="grid-3 mb-8">
+                    <div>
+                        <label>Keywords (comma separated)</label>
+                        <input value={keywords} onChange={e => setKeywords(e.target.value)} />
+                    </div>
+                    <div>
+                        <label>Posted Within</label>
+                        <select value={daysAgo} onChange={e => setDaysAgo(Number(e.target.value))}>
+                            <option value={1}>Last 24 hours</option>
+                            <option value={3}>Last 3 days</option>
+                            <option value={7}>Last 7 days</option>
+                            <option value={14}>Last 14 days</option>
+                            <option value={30}>Last 30 days</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Sources</label>
+                        <div className="row" style={{ marginTop: 4 }}>
+                            {['naukri', 'indeed', 'google_jobs', 'linkedin', 'wellfound', 'instahyre'].map(s => (
+                                <label key={s} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, cursor: 'pointer' }}>
+                                    <input type="checkbox" checked={sources.includes(s)}
+                                        onChange={e => setSources(e.target.checked ? [...sources, s] : sources.filter(x => x !== s))} />
+                                    {s}
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="row">
+                    <button className="btn btn-primary" onClick={startScrape} disabled={scraping}>
+                        {scraping ? <><span className="spinner"></span> Scraping...</> : 'Scrape Now'}
+                    </button>
+                    {scrapeMsg && <span style={{ fontSize: 12, color: 'var(--text2)' }}>{scrapeMsg}</span>}
+                </div>
+            </div>
+
+            <div className="card mb-12">
+                <div className="row mb-8">
+                    <input className="flex-1" placeholder="Search jobs..." value={filter.search}
+                        onChange={e => setFilter({ ...filter, search: e.target.value })} />
+                    <select style={{ width: 'auto' }} value={showAgeDays} onChange={e => setShowAgeDays(Number(e.target.value))}
+                        title="Filter displayed jobs by scrape date">
+                        <option value={1}>Last 24h</option>
+                        <option value={3}>Last 3 days</option>
+                        <option value={7}>Last 7 days</option>
+                        <option value={14}>Last 14 days</option>
+                        <option value={30}>Last 30 days</option>
+                        <option value={90}>Last 90 days</option>
+                        <option value={0}>All time</option>
+                    </select>
+                    <select style={{ width: 'auto' }} value={filter.source} onChange={e => setFilter({ ...filter, source: e.target.value })}>
+                        <option value="">All Sources</option>
+                        <option value="naukri">Naukri</option>
+                        <option value="indeed">Indeed</option>
+                        <option value="google_jobs">Google Jobs</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="linkedin_post">LinkedIn Posts</option>
+                        <option value="wellfound">Wellfound</option>
+                        <option value="instahyre">Instahyre</option>
+                    </select>
+                    <select style={{ width: 'auto' }} value={filter.status} onChange={e => setFilter({ ...filter, status: e.target.value })}>
+                        <option value="">All Status</option>
+                        <option value="new">New</option>
+                        <option value="queued">Queued</option>
+                        <option value="applied">Applied</option>
+                        <option value="skipped">Skipped</option>
+                    </select>
+                    <button className="btn btn-sm btn-secondary" style={{ whiteSpace: 'nowrap' }}
+                        onClick={async () => {
+                            if (confirm('Delete jobs older than 30 days? (Queued/Applied jobs are kept)')) {
+                                try {
+                                    const res = await api('/api/jobs/old?older_than_days=30', { method: 'DELETE' });
+                                    setScrapeMsg(res.message);
+                                    loadJobs();
+                                } catch (e) { setScrapeMsg('Error: ' + e.message); }
+                            }
+                        }}>Clear Old</button>
+                </div>
+                {loading ? <div className="empty"><span className="spinner"></span></div> : (
+                    jobs.length === 0 ? <div className="empty">No jobs found. Try scraping first.</div> : (
+                        <div className="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Company</th>
+                                        <th>Location</th>
+                                        <th>ATS Score</th>
+                                        <th>Source</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {jobs.map(j => (
+                                        <React.Fragment key={j.id}>
+                                            <tr onClick={() => setExpanded(expanded === j.id ? null : j.id)} style={{ cursor: 'pointer' }}>
+                                                <td><strong>{j.title}</strong></td>
+                                                <td>{j.company}</td>
+                                                <td>{j.location || '-'}</td>
+                                                <td>
+                                                    {j.ats_score != null ? (
+                                                        <span className={`badge ${j.ats_score >= 60 ? 'badge-green' : j.ats_score >= 40 ? 'badge-yellow' : 'badge-red'}`}>
+                                                            {j.ats_score.toFixed(0)}%
+                                                        </span>
+                                                    ) : '-'}
+                                                </td>
+                                                <td><span className="badge badge-purple">{j.source}</span></td>
+                                                <td onClick={e => e.stopPropagation()}>
+                                                    <div className="row">
+                                                        <button className="btn btn-sm btn-secondary" onClick={() => updateJobStatus(j.id, 'queued')}>Queue</button>
+                                                        <button className="btn btn-sm btn-secondary" onClick={() => updateJobStatus(j.id, 'skipped')}>Skip</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {expanded === j.id && (
+                                                <tr>
+                                                    <td colSpan="6" style={{ background: 'var(--bg3)', fontSize: 12 }}>
+                                                        <div style={{ padding: 8 }}>
+                                                            <strong>JD Preview:</strong>
+                                                            <p style={{ marginTop: 4, color: 'var(--text2)', whiteSpace: 'pre-wrap' }}>
+                                                                {j.jd_text ? j.jd_text.substring(0, 800) + (j.jd_text.length > 800 ? '...' : '') : 'No JD available'}
+                                                            </p>
+                                                            <div className="row mt-12">
+                                                                {j.apply_url && <a href={j.apply_url} target="_blank" className="btn btn-sm btn-primary">Open Listing</a>}
+                                                                {j.salary && <span className="badge badge-green">{j.salary}</span>}
+                                                                {j.date_posted && <span style={{ fontSize: 11, color: 'var(--text2)' }}>Posted: {j.date_posted}</span>}
+                                                                {j.date_scraped && <span style={{ fontSize: 11, color: 'var(--text2)' }}>Scraped: {new Date(j.date_scraped).toLocaleDateString()}</span>}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </React.Fragment>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )
+                )}
+            </div>
+        </div>
+    );
+}
+
+// ============ RESUME OPTIMIZER ============
+function Optimizer() {
+    const [jdText, setJdText] = useState('');
+    const [analysis, setAnalysis] = useState(null);
+    const [generating, setGenerating] = useState(false);
+    const [analyzing, setAnalyzing] = useState(false);
+    const [result, setResult] = useState(null);
+    const [error, setError] = useState('');
+    const [step, setStep] = useState('');  // Progress indicator
+
+    const analyze = async () => {
+        if (!jdText.trim()) return;
+        setAnalyzing(true);
+        setError('');
+        setAnalysis(null);
+        setResult(null);
+        setStep('Extracting keywords from JD...');
+        try {
+            const data = await api('/api/optimize', { method: 'POST', body: { jd_text: jdText } });
+            setAnalysis(data);
+            setStep('');
+        } catch (e) {
+            setError(e.message);
+            setStep('');
+        }
+        setAnalyzing(false);
+    };
+
+    const generate = async () => {
+        if (!analysis) return;
+        setGenerating(true);
+        setError('');
+        setStep('Generating tailored resume with AI...');
+        try {
+            const data = await api('/api/generate', {
+                method: 'POST',
+                body: { jd_text: jdText, missing_keywords: analysis.missing_applicable }
+            });
+            setResult(data);
+            setStep('');
+        } catch (e) {
+            setError(e.message);
+            setStep('');
+        }
+        setGenerating(false);
+    };
+
+    // One-click: analyze then auto-generate
+    const analyzeAndGenerate = async () => {
+        if (!jdText.trim()) return;
+        setAnalyzing(true);
+        setError('');
+        setAnalysis(null);
+        setResult(null);
+
+        // Step 1: Analyze
+        setStep('Step 1/3: Extracting keywords from JD...');
+        try {
+            const analysisData = await api('/api/optimize', { method: 'POST', body: { jd_text: jdText } });
+            setAnalysis(analysisData);
+            setAnalyzing(false);
+
+            if (analysisData.missing_applicable.length === 0) {
+                setStep('');
+                return;
+            }
+
+            // Step 2: Generate
+            setGenerating(true);
+            setStep('Step 2/3: AI generating tailored LaTeX resume...');
+            const genData = await api('/api/generate', {
+                method: 'POST',
+                body: { jd_text: jdText, missing_keywords: analysisData.missing_applicable }
+            });
+            setResult(genData);
+            setStep(genData.pdf_available ? 'Done! PDF ready.' : 'Done! LaTeX file ready.');
+            setTimeout(() => setStep(''), 3000);
+        } catch (e) {
+            setError(e.message);
+            setStep('');
+        }
+        setAnalyzing(false);
+        setGenerating(false);
+    };
+
+    const busy = analyzing || generating;
+
+    return (
+        <div>
+            <div className="card mb-12">
+                <h3>Paste Job Description</h3>
+                <textarea value={jdText} onChange={e => setJdText(e.target.value)}
+                    placeholder="Paste the full job description here..." style={{ minHeight: 160 }} />
+                <div className="row mt-12">
+                    <button className="btn btn-primary" onClick={analyzeAndGenerate} disabled={busy || !jdText.trim()}>
+                        {busy ? <><span className="spinner"></span> Working...</> : 'Analyze & Generate Resume'}
+                    </button>
+                    {analysis && !result && (
+                        <button className="btn btn-green" onClick={generate} disabled={generating}>
+                            {generating ? <><span className="spinner"></span> Generating...</> : 'Generate Resume'}
+                        </button>
+                    )}
+                    <button className="btn btn-secondary" onClick={analyze} disabled={busy || !jdText.trim()}>
+                        {analyzing ? 'Analyzing...' : 'Analyze Only'}
+                    </button>
+                </div>
+                {step && (
+                    <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--bg3)', borderRadius: 6, fontSize: 13, color: 'var(--cyan)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {busy && <span className="spinner"></span>}
+                        {step}
+                    </div>
+                )}
+                {error && <p style={{ color: 'var(--red)', fontSize: 13, marginTop: 8 }}>{error}</p>}
+            </div>
+
+            {analysis && (
+                <div>
+                    <div className="grid-2 mb-12">
+                        <div className="card score-box" style={{ borderLeft: '3px solid var(--yellow)' }}>
+                            <div className="score" style={{ color: 'var(--yellow)' }}>{analysis.ats_score_before}%</div>
+                            <div className="label">Current ATS Score</div>
+                        </div>
+                        <div className="card score-box" style={{ borderLeft: '3px solid var(--green)' }}>
+                            <div className="score" style={{ color: 'var(--green)' }}>{analysis.ats_score_after}%</div>
+                            <div className="label">Potential ATS Score</div>
+                        </div>
+                    </div>
+
+                    <div className="grid-2 mb-12">
+                        <div className="card">
+                            <h3 style={{ color: 'var(--green)' }}>Matched Keywords ({analysis.matched.length})</h3>
+                            <div>{analysis.matched.map(k => <span key={k} className="badge badge-green">{k}</span>)}</div>
+                        </div>
+                        <div className="card">
+                            <h3 style={{ color: 'var(--yellow)' }}>Keywords to Add ({analysis.missing_applicable.length})</h3>
+                            <div>{analysis.missing_applicable.map(k => <span key={k} className="badge badge-yellow">{k}</span>)}</div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {result && (
+                <div className="card">
+                    <div className="row mb-8" style={{ justifyContent: 'space-between' }}>
+                        <h3>Generated Resume</h3>
+                        <div className="row">
+                            {result.pdf_available && result.pdf_filename && (
+                                <a href={`/downloads/${result.pdf_filename}`} download className="btn btn-primary">
+                                    Download PDF
+                                </a>
+                            )}
+                            {result.tex_filename && (
+                                <a href={`/downloads/${result.tex_filename}`} download className="btn btn-secondary">
+                                    Download .tex
+                                </a>
+                            )}
+                            {!result.pdf_available && (
+                                <a href={`https://www.overleaf.com/docs?snip_uri=${encodeURIComponent(window.location.origin + '/downloads/' + result.tex_filename)}`}
+                                   target="_blank" className="btn btn-green">
+                                    Open in Overleaf
+                                </a>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* PDF Preview */}
+                    {result.pdf_available && result.pdf_filename && (
+                        <div style={{ marginBottom: 12 }}>
+                            <iframe
+                                src={`/downloads/${result.pdf_filename}`}
+                                style={{ width: '100%', height: '75vh', border: '1px solid var(--border)', borderRadius: 6, background: 'white' }}
+                                title="Resume Preview"
+                            />
+                        </div>
+                    )}
+
+                    {/* Compilation error message */}
+                    {result.compilation_error && (
+                        <div style={{ padding: '8px 12px', background: 'rgba(234,179,8,0.1)', border: '1px solid var(--yellow)', borderRadius: 6, fontSize: 13, color: 'var(--yellow)', marginBottom: 12 }}>
+                            <strong>Note:</strong> {result.compilation_error}
+                        </div>
+                    )}
+
+                    {/* No PDF available message */}
+                    {!result.pdf_available && (
+                        <div style={{ padding: '16px', background: 'var(--bg3)', borderRadius: 6, fontSize: 13, color: 'var(--text2)', marginBottom: 12, textAlign: 'center' }}>
+                            <p style={{ marginBottom: 8 }}>No local LaTeX compiler found. To get PDF output:</p>
+                            <p><strong>Option 1:</strong> Install <a href="https://github.com/AstrophysicsDesignLab/tectonic/releases" target="_blank">Tectonic</a> (single binary, easy) and restart the server.</p>
+                            <p><strong>Option 2:</strong> Click "Open in Overleaf" above to compile the .tex file online for free.</p>
+                            <p><strong>Option 3:</strong> Download the .tex file and compile in any LaTeX editor.</p>
+                        </div>
+                    )}
+
+                    {/* Changes made */}
+                    <div className="mb-8">
+                        <strong style={{ fontSize: 12, color: 'var(--text2)' }}>Changes made:</strong>
+                        <ul style={{ marginLeft: 16, fontSize: 12, color: 'var(--text2)' }}>
+                            {result.changes_made.map((c, i) => <li key={i}>{c}</li>)}
+                        </ul>
+                    </div>
+
+                    <details>
+                        <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--text2)' }}>View LaTeX Source</summary>
+                        <pre style={{ marginTop: 8, padding: 12, background: 'var(--bg)', borderRadius: 6, fontSize: 11, overflow: 'auto', maxHeight: 400, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            {result.latex_source}
+                        </pre>
+                    </details>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ============ APPLICATION TRACKER ============
+function Tracker() {
+    const [apps, setApps] = useState([]);
+    const [showForm, setShowForm] = useState(false);
+    const [form, setForm] = useState({ company: '', role: '', source: '', status: 'Applied', notes: '' });
+    const [editId, setEditId] = useState(null);
+
+    const loadApps = async () => {
+        try {
+            const data = await api('/api/applications');
+            setApps(data);
+        } catch (e) { console.error(e); }
+    };
+
+    useEffect(() => { loadApps(); }, []);
+
+    const saveApp = async () => {
+        try {
+            if (editId) {
+                await api(`/api/applications/${editId}`, { method: 'PATCH', body: form });
+            } else {
+                await api('/api/applications', { method: 'POST', body: form });
+            }
+            setShowForm(false);
+            setEditId(null);
+            setForm({ company: '', role: '', source: '', status: 'Applied', notes: '' });
+            loadApps();
+        } catch (e) { alert(e.message); }
+    };
+
+    const deleteApp = async (id) => {
+        if (!confirm('Delete this application?')) return;
+        await api(`/api/applications/${id}`, { method: 'DELETE' });
+        loadApps();
+    };
+
+    const editApp = (a) => {
+        setEditId(a.id);
+        setForm({ company: a.company, role: a.role, source: a.source || '', status: a.status, notes: a.notes || '', contact: a.contact || '', follow_up_date: a.follow_up_date || '' });
+        setShowForm(true);
+    };
+
+    const statusColors = { Applied: 'status-applied', Interview: 'status-interview', Offer: 'status-offer', Rejected: 'status-rejected', 'Follow-up': 'status-queued', Discovered: 'status-new' };
+
+    return (
+        <div>
+            <div className="row mb-12">
+                <button className="btn btn-primary" onClick={() => { setEditId(null); setForm({ company: '', role: '', source: '', status: 'Applied', notes: '' }); setShowForm(true); }}>
+                    + Add Application
+                </button>
+                <span style={{ fontSize: 13, color: 'var(--text2)' }}>{apps.length} applications tracked</span>
+            </div>
+
+            {showForm && (
+                <div className="modal-overlay" onClick={() => setShowForm(false)}>
+                    <div className="modal" onClick={e => e.stopPropagation()}>
+                        <h2>{editId ? 'Edit' : 'Add'} Application</h2>
+                        <div className="grid-2 mb-8">
+                            <div><label>Company</label><input value={form.company} onChange={e => setForm({ ...form, company: e.target.value })} /></div>
+                            <div><label>Role</label><input value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} /></div>
+                        </div>
+                        <div className="grid-2 mb-8">
+                            <div><label>Source</label><input value={form.source} onChange={e => setForm({ ...form, source: e.target.value })} placeholder="naukri, indeed..." /></div>
+                            <div>
+                                <label>Status</label>
+                                <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
+                                    {['Discovered', 'Applied', 'Follow-up', 'Interview', 'Offer', 'Rejected'].map(s => <option key={s}>{s}</option>)}
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mb-8"><label>Notes</label><textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} style={{ minHeight: 60 }} /></div>
+                        <div className="row">
+                            <button className="btn btn-primary" onClick={saveApp}>Save</button>
+                            <button className="btn btn-secondary" onClick={() => setShowForm(false)}>Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {apps.length === 0 ? <div className="empty">No applications yet. Add one or apply from the Job Feed.</div> : (
+                <div className="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Company</th><th>Role</th><th>Status</th><th>Source</th><th>Date</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {apps.map(a => (
+                                <tr key={a.id}>
+                                    <td><strong>{a.company}</strong></td>
+                                    <td>{a.role}</td>
+                                    <td><span className={`status ${statusColors[a.status] || ''}`}>{a.status}</span></td>
+                                    <td>{a.source || '-'}</td>
+                                    <td style={{ fontSize: 12 }}>{a.date_applied ? new Date(a.date_applied).toLocaleDateString() : '-'}</td>
+                                    <td>
+                                        <div className="row">
+                                            <button className="btn btn-sm btn-secondary" onClick={() => editApp(a)}>Edit</button>
+                                            <button className="btn btn-sm btn-red" onClick={() => deleteApp(a.id)}>Del</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ============ STATS DASHBOARD ============
+function Stats() {
+    const [stats, setStats] = useState(null);
+
+    useEffect(() => {
+        api('/api/stats').then(setStats).catch(console.error);
+    }, []);
+
+    if (!stats) return <div className="empty"><span className="spinner"></span></div>;
+
+    const funnel = [
+        { label: 'Jobs Discovered', value: stats.total_jobs, color: 'var(--blue)' },
+        { label: 'Applied', value: stats.total_applied, color: 'var(--accent)' },
+        { label: 'Interviews', value: stats.total_interviews, color: 'var(--cyan)' },
+        { label: 'Offers', value: stats.total_offers, color: 'var(--green)' },
+    ];
+    const maxFunnel = Math.max(...funnel.map(f => f.value), 1);
+
+    return (
+        <div>
+            <div className="grid-4 mb-12">
+                <div className="card stat-card">
+                    <div className="number" style={{ color: 'var(--blue)' }}>{stats.total_jobs}</div>
+                    <div className="label">Jobs Found</div>
+                </div>
+                <div className="card stat-card">
+                    <div className="number" style={{ color: 'var(--accent)' }}>{stats.total_applied}</div>
+                    <div className="label">Applied</div>
+                </div>
+                <div className="card stat-card">
+                    <div className="number" style={{ color: 'var(--cyan)' }}>{stats.total_interviews}</div>
+                    <div className="label">Interviews</div>
+                </div>
+                <div className="card stat-card">
+                    <div className="number" style={{ color: 'var(--green)' }}>{stats.response_rate.toFixed(1)}%</div>
+                    <div className="label">Response Rate</div>
+                </div>
+            </div>
+
+            <div className="grid-2 mb-12">
+                <div className="card">
+                    <h3>Conversion Funnel</h3>
+                    <div style={{ marginTop: 12 }}>
+                        {funnel.map(f => (
+                            <div key={f.label}>
+                                <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 2 }}>{f.label}</div>
+                                <div className="funnel-bar" style={{ width: `${Math.max((f.value / maxFunnel) * 100, 10)}%`, background: f.color }}>
+                                    {f.value}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="card">
+                    <h3>Jobs by Source</h3>
+                    <div style={{ marginTop: 12 }}>
+                        {Object.entries(stats.jobs_by_source).length === 0 ? <p style={{ color: 'var(--text2)', fontSize: 13 }}>No data yet</p> : (
+                            Object.entries(stats.jobs_by_source).map(([src, cnt]) => (
+                                <div key={src} className="row mb-8">
+                                    <span className="badge badge-purple">{src}</span>
+                                    <div style={{ flex: 1, height: 20, background: 'var(--bg)', borderRadius: 4, overflow: 'hidden' }}>
+                                        <div style={{ width: `${(cnt / Math.max(...Object.values(stats.jobs_by_source), 1)) * 100}%`, height: '100%', background: 'var(--accent)', borderRadius: 4, display: 'flex', alignItems: 'center', paddingLeft: 8, fontSize: 11, fontWeight: 600 }}>
+                                            {cnt}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {Object.keys(stats.applications_by_status).length > 0 && (
+                <div className="card">
+                    <h3>Applications by Status</h3>
+                    <div className="row mt-12">
+                        {Object.entries(stats.applications_by_status).map(([status, cnt]) => (
+                            <div key={status} style={{ textAlign: 'center', padding: '8px 16px' }}>
+                                <div style={{ fontSize: 24, fontWeight: 700 }}>{cnt}</div>
+                                <div style={{ fontSize: 11, color: 'var(--text2)' }}>{status}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ============ QUICK APPLY ============
+function QuickApply() {
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    const loadQueued = async () => {
+        setLoading(true);
+        try {
+            const data = await api('/api/jobs?status=queued&sort=ats_score&order=desc&limit=50');
+            setJobs(data);
+        } catch (e) { console.error(e); }
+        setLoading(false);
+    };
+
+    useEffect(() => { loadQueued(); }, []);
+
+    const markApplied = async (job) => {
+        try {
+            // Update job status
+            await api(`/api/jobs/${job.id}`, { method: 'PATCH', body: { status: 'applied' } });
+            // Create application entry
+            await api('/api/applications', {
+                method: 'POST',
+                body: { job_id: job.id, company: job.company, role: job.title, source: job.source, status: 'Applied' }
+            });
+            loadQueued();
+        } catch (e) { alert(e.message); }
+    };
+
+    if (loading) return <div className="empty"><span className="spinner"></span></div>;
+
+    return (
+        <div>
+            <div className="row mb-12">
+                <h3>Queued for Application ({jobs.length})</h3>
+                <button className="btn btn-sm btn-secondary" onClick={loadQueued}>Refresh</button>
+            </div>
+
+            {jobs.length === 0 ? (
+                <div className="empty">No queued jobs. Go to Job Feed and click "Queue" on jobs you want to apply to.</div>
+            ) : (
+                jobs.map(j => (
+                    <div key={j.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <strong>{j.title}</strong>
+                            <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 2 }}>{j.company} &middot; {j.location || 'India'}</div>
+                            {j.ats_score != null && (
+                                <span className={`badge mt-12 ${j.ats_score >= 60 ? 'badge-green' : 'badge-yellow'}`}>
+                                    ATS: {j.ats_score.toFixed(0)}%
+                                </span>
+                            )}
+                            {j.salary && <span className="badge badge-blue">{j.salary}</span>}
+                        </div>
+                        <div className="row" style={{ gap: 6 }}>
+                            {j.apply_url && (
+                                <a href={j.apply_url} target="_blank" className="btn btn-sm btn-primary">Open &rarr;</a>
+                            )}
+                            <button className="btn btn-sm btn-green" onClick={() => markApplied(j)}>Mark Applied</button>
+                        </div>
+                    </div>
+                ))
+            )}
+        </div>
+    );
+}
+
+// ============ RENDER ============
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# docker-compose.yml — Run locally or on any Docker host
+#
+# Usage:
+#   1. Copy .env.example to .env and fill in your API keys
+#   2. docker compose up --build
+#   3. Open http://localhost:8000
+
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    volumes:
+      # Persist database and generated resumes across restarts
+      - app_data:/app/data
+      - app_updated:/app/updated
+      # Mount your master CV (edit on host, reflected in container)
+      - ./main_cv:/app/main_cv:ro
+    restart: unless-stopped
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+
+volumes:
+  app_data:
+  app_updated:

@@ -1,0 +1,237 @@
+%-------------------------
+% Resume in Latex
+% Author: Rasagna Kommireddy
+% Based on template by Valmiki Ganesh Deepak
+% License: MIT
+%------------------------
+
+\documentclass[letterpaper,10.5pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+\input{glyphtounicode}
+
+
+
+
+\usepackage{tabularx} % For creating tables with adjustable-width columns
+\usepackage{colortbl} % For coloring table cells
+\usepackage{array} % For additional table options
+\usepackage{booktabs} % For prettier tables
+\usepackage{geometry} % For page margin settings
+
+% Set the margins to ensure the table fits well within the text area
+\geometry{
+  left=0.9in,
+  right=0.9in,
+  top=0.9in,
+  bottom=0.4in,
+  headheight=0in,
+  headsep=0in,
+  footskip=.3in
+}
+
+% Define a new column type for vertical centering and different width coefficients
+\newcolumntype{Y}[1]{>{\centering\arraybackslash\hsize=#1\hsize}X}
+
+
+
+
+%----------FONT OPTIONS----------
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{0.8in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-2pt}\scshape\raggedright\normalsize\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-2pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-3pt}}
+  }
+}
+
+\newcommand{\classesList}[4]{
+    \item\small{
+        {#1 #2 #3 #4 \vspace{-3pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-3pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & \textbf{\small #2}\\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-3pt}}
+
+
+\renewcommand\labelitemi{{\tiny\textbullet}}
+\renewcommand\labelitemii{{\tiny\textbullet}}
+%\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+
+
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=-0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-3.8pt}}
+%-------------------------------------------
+\begin{document}
+\begin{center}
+    \textbf{\Huge \scshape Rasagna Kommireddy} \\ \vspace{2pt}
+     \textbf{\normalsize Product Manager- Digital Products} \\ \vspace{4pt}
+    \small  
+    \faIcon{mobile}
+    {\underline{+91-9390857057}} \hspace{8pt}
+    \faIcon{envelope}
+    \href{mailto:rasagnakommireddy002@gmail.com}
+    {\underline{rasagnakommireddy002@gmail.com}} \hspace{8pt}
+    \faIcon{linkedin}
+    \href{https://www.linkedin.com/in/kommireddyrasagna}{\underline{linkedin.com/in/kommireddyrasagna}}
+\end{center}
+%-----------EDUCATION-----------
+\vspace{-20pt}
+\section{Education}
+{
+\renewcommand{\arraystretch}{1.25}
+\noindent\begin{tabularx}{\textwidth}{| Y{0.55} | Y{1.1} | Y{1.8} | Y{0.55} |}
+\hline
+\rowcolor[gray]{.9}
+\textbf{Year} & \textbf{Degree/Certificate} & \textbf{Institute} & \textbf{CGPA} \\
+\hline
+2020--2024 & B.Tech, Civil Engineering & National Institute of Technology, Warangal & \textbf{7.7}/10 \\
+\hline
+2017--2019 & Intermediate (XII, MPC) & Narayana Junior College & \textbf{9.88}/10 \\
+\hline
+2017 &  Class X & Narayana Educational Institutions & \textbf{10.0}/10 \\
+\hline
+\end{tabularx}
+}
+\vspace{-12pt}
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Axis Bank}{Aug 2024 -- Present}
+      {Digital Product Owner}{Mumbai, Maharashtra}
+      \resumeItemListStart
+        \resumeItem{\textbf{Product Vision \& Roadmap:} Own the complete product vision, roadmap, and backlog for digital savings and salary account portfolios, prioritizing features through impact-effort analysis and defining quarterly OKRs aligned to north star metrics that drove \textbf{15\%+ YoY adoption growth}.}
+        \resumeItem{\textbf{Agile Delivery \& Sprint Execution:} Lead end-to-end sprint ceremonies---backlog refinement, sprint planning, retrospectives, and demos---as Product Owner; author user stories with detailed acceptance criteria and manage the JIRA backlog to ensure on-time, high-quality delivery of features and user journeys across multiple product lines.}
+        \resumeItem{\textbf{Go-to-Market Strategy \& Execution:} Spearhead GTM strategy for ETB and NTB product launches spanning website revamp, SEO/SEM optimization, and creative rollouts; build executive-level dashboards in Power BI and QuickSight using SQL, GA4, and Firebase to track CAC, ROAS, and LTV---delivering \textbf{25\%+ organic traffic increase}.}
+        \resumeItem{\textbf{Cross-Functional Stakeholder Alignment:} Partner with product, engineering, design, data analytics, and external agency teams to align on product vision, negotiate resource allocation across competing priorities, and translate data insights into stakeholder-ready product decisions and executive reporting.}
+      \resumeItemListEnd
+ \resumeSubheading
+      {XPIRIA}{2022 -- 2023}
+      {Product Manager}{Warangal}
+      \resumeItemListStart
+        \resumeItem{Supervised 4 cross-functional teams and streamlined product workflows through Agile adoption, improving overall team delivery velocity by \textbf{40\%}; identified user drop-off patterns via GA4 analytics and prioritized retention-focused product improvements, boosting \textbf{user retention by 18\%}.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+\vspace{-18PT}
+%-----------PROJECTS-----------
+\section{Key Projects}
+\resumeSubHeadingListStart
+\resumeProjectHeading
+          {\textbf{Axis Go -- Pre-Product Discovery, User Research \& End-to-End Launch}}{Axis Bank}
+          \resumeItemListStart
+            \resumeItem{Led pre-product discovery phase for the Axis Go mobile product---conducted qualitative user research, developed detailed user personas, and mapped customer journey pain points to validate product-market fit and inform feature prioritization using RICE scoring methodology.}
+            \resumeItem{Owned end-to-end product delivery from PRD authoring through SDK integration, UAT validation, and production launch, coordinating cross-functional engineering, QA, and design teams via Agile sprints and achieving \textbf{800+ monthly new-on-app activations} post-launch.}
+            \resumeItem{Built a closed-loop Voice-of-Customer system that captured direct user feedback and resolved mid-journey queries in real time, feeding continuous product iteration that measurably improved NPS scores and overall user satisfaction across the digital onboarding experience.}
+          \resumeItemListEnd
+\resumeProjectHeading
+          {\textbf{Axis Virtual Center (AVC) -- VKYC Journey Optimization} $|$ \emph{Flagship}}{Sep 2024 -- Jan 2025}
+          \resumeItemListStart
+            \resumeItem{Defined product requirements and authored user stories for 15+ enhancements including an AI-powered conversational assistant with real-time translation, voice commands, and contextual wait-page guidance for the assisted VKYC onboarding journey experience.}
+            \resumeItem{Evaluated the enhancement backlog using impact-effort prioritization; deprioritized low-confidence features to focus engineering bandwidth on region-based lead scoring, automated agent routing, ePAN validation, and CleverTap real-time nudges---delivering smoother onboarding and improved CSAT.}
+          \resumeItemListEnd
+ \resumeProjectHeading
+          {\textbf{Customer Journey Pipeline -- Real-Time Drop-off Recovery \& Retention}}{Mar 2025 -- Dec 2025}
+          \resumeItemListStart
+            \resumeItem{Designed a comprehensive stage-wise recovery pipeline with CleverTap integration for real-time multi-channel nudges via push, WhatsApp, and SMS; piloted unique Customer ID creation for cross-touchpoint tracking, reducing drop-off from 92\% to 79\% and elevating overall retention from \textbf{12\% to 48\%}.}
+          \resumeItemListEnd
+ \resumeProjectHeading
+          {\textbf{Website \& Journey Revamp -- Mobile-First CRO \& SEO Recovery}}{Aug 2025 -- Dec 2025}
+          \resumeItemListStart
+            \resumeItem{Led a full website revamp with mobile-first UX and 40+ CRO-driven improvements via hypothesis-driven A/B testing and user behavior analytics; prioritized 15+ experiments using expected impact and confidence scoring, achieving \textbf{15\% traffic growth} and increasing non-branded impressions from 15L to 22L.}
+          \resumeItemListEnd
+ \resumeSubHeadingListEnd
+\vspace{-15pt}
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}, nosep]
+    \small{\item{
+     \textbf{Product Management:}{ Product Roadmap, Product Vision, PRD \& Spec Writing, User Story, Backlog Prioritization (RICE, Impact-Effort), OKRs \& KPIs, Product-Market Fit, North Star Metrics,  Release Planning, Competitive Analysis} \\
+     \textbf{User Research \& Design:}{ User Personas, Customer Journey Mapping, Usability Testing, Voice-of-Customer (VoC), NPS, A/B \& Multivariate Testing, CRO, Wireframing (Figma), Design Sprint Collaboration,Hypothesis Validation,UI/UX Collaboration} \\
+     \textbf{Agile \& Delivery:}{ Agile/Scrum/SAFe, Sprint Planning, Backlog Refinement, UAT Planning \& Execution, SDK Integration, JIRA (Backlog \& Sprint Tracking), Release Readiness, Cross-Functional  Coordination,REST API (Basic),Dependency Management} \\
+     \textbf{Data \& Analytics:}{ SQL (Advanced), GA4, Firebase, Power BI, QuickSight, Mixpanel, CleverTap, AppsFlyer, Segmentation, Cohort Analysis, Funnel Metrics, Data Visualization, Executive Reporting,MS EXCEL (Advanced pivots \& Vlookups)} \\
+     \textbf{Go-to-Market:}{ GTM Strategy, SEO/SEM Optimization, Acquisition Funnels, CAC/LTV Analysis, Attribution Modeling, Budget Optimization, HubSpot (CRM)},COA,CPL,Campaign optimization,Attribution modeling,product positioning
+    }}
+ \end{itemize}
+\vspace{-14pt}
+%-----------AWARDS & LEADERSHIP---------------
+
+\section{Leadership \& Awards}
+ \begin{itemize}[leftmargin=0.15in, label={}, nosep]
+    \small{\item{
+     \textbf{General Secretary,} Science \& Hobbies Club, NIT Warangal (2022--2024) -- Led 10+ events, driving 30\% membership growth via recruitment and streamlined operations. \\
+     \textbf{Core Member,} Publicity \& Sponsorship, NITW Fest Committee (2024) -- Boosted visibility by 40\% and secured 15+ sponsors through strategic outreach. \\
+     \textbf{NTSE Scholar (Stage 1)} -- Secured State Rank 6 among participants (May 2017).
+    }}
+ \end{itemize}
+
+\end{document}
